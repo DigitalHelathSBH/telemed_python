@@ -10,6 +10,7 @@ sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from common import (
     get_connection,
     get_headers,
+    group_clinic_name,
     should_verify_ssl,
     telepharma_url,
     REGISTER_PATH,
@@ -35,7 +36,7 @@ def map_to_register_payload(row):
         "appointment_date": row.appointment_date,
         "hospital_code": "10661",
         "hospital_name": "โรงพยาบาลสระบุรี",
-        "hospital_department_name": row.hospital_department_name,
+        "hospital_department_name": group_clinic_name(row.hospital_department_name),
         "appointment_type_name": "Telemedicine",
         "hospital_room_name": "Telemedicine",
         "time_start": row.time_start,
@@ -114,7 +115,7 @@ def get_register_rows(cursor):
                 ,'นาย',''),'น.ส.',''),'ด.ต.',''),'ด.ช.',''),'ด.ญ.',''),'ร.ท.',''),'จ.ส.อ.',''),'ร.ต.',''),'พ.ภ.',''),'น.พ.',''),'น.ญ.','') AS first_name
             ,dbo.GetSSBName(PATIENT_NAME.LASTNAME) AS last_name
             ,REPLACE(CONVERT(varchar, PATIENT_INFO.BIRTHDATETIME, 111), '/', '-') AS birth_date
-            ,LEFT(REPLACE(REPLACE(REPLACE(PATIENT_ADDRESS.TEL, '-', ''), ' ', ''), ',', ''), 10) AS phone_number
+            ,isnull(LEFT(REPLACE(REPLACE(REPLACE(PATIENT_ADDRESS.TEL, '-', ''), ' ', ''), ',', ''), 10),'0000000000') AS phone_number
             ,ClinicName AS hospital_department_name
             ,CONVERT(varchar(5), APPOINTMENTDATETIME, 108) AS time_start
             ,CONVERT(varchar(5), DATEADD(MINUTE, NOMINUTESALLOWANCELATE, CONVERT(time, APPOINTMENTDATETIME)), 108) AS time_end
@@ -138,7 +139,7 @@ def get_register_rows(cursor):
         LEFT JOIN SYSCONFIG
             ON CTRLCODE = '10121'
            AND PYREXT.InitialNameCode = SYSCONFIG.CODE
-        WHERE CONVERT(date, HNAPPMNT.MAKEDATETIME) = CONVERT(date,GETDATE())
+        WHERE CONVERT(date, HNAPPMNT.MAKEDATETIME) = CONVERT(date, GETDATE())
           AND PROCEDURECODE = 'T'
           AND (
                 HNAPPMNT.CONFIRMSTATUSTYPE != '6'

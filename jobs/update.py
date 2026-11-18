@@ -9,6 +9,7 @@ sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from common import (
     get_connection,
     get_headers,
+    group_clinic_name,
     should_verify_ssl,
     telepharma_url,
     UPDATE_PATH,
@@ -34,7 +35,7 @@ def map_to_update_payload(row):
         "appointment_type_name": "Telemedicine",
         "hospital_code": "10661",
         "hospital_name": "โรงพยาบาลสระบุรี",
-        "hospital_department_name": row.hospital_department_name,
+        "hospital_department_name": group_clinic_name(row.hospital_department_name),
         "hospital_room_name": "Telemedicine",
         "time_start": row.time_start,
         "time_end": row.time_end,
