@@ -36,7 +36,7 @@ def map_to_update_payload(row):
         "hospital_code": "10661",
         "hospital_name": "โรงพยาบาลสระบุรี",
         "hospital_department_name": group_clinic_name(row.hospital_department_name),
-        "hospital_room_name": "Telemedicine",
+        "hospital_room_name": group_clinic_name(row.hospital_department_name),
         "time_start": row.time_start,
         "time_end": row.time_end,
         "require_type": "patient",
